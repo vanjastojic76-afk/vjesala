@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vjesala</title>
+<meta name="claude:search" content="Igra vjesala (hangman) na srpskom/crnogorskom jeziku, latinica. Pogađaš slovo po slovo skrivenu riječ prije nego što se nacrta vješalo. Ima igru protiv računara i režim za prijatelje gdje jedan zadaje riječ, a drugi pogađaju. Jednostavan, svijetao i tamni izgled, za telefon.">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#222;--muted:#6b6b6b;--accent:#2f6fed;--ok:#2e9d5b;--bad:#d64545;--line:#d9d5cc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181b;--card:#222428;--text:#eee;--muted:#9a9a9a;--accent:#6a9bff;--ok:#4cc17f;--bad:#ff6b6b;--line:#3a3d43;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17181b;--card:#222428;--text:#eee;--muted:#9a9a9a;--accent:#6a9bff;--ok:#4cc17f;--bad:#ff6b6b;--line:#3a3d43;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:480px;padding:16px}
+h1{text-align:center;margin:8px 0 4px;font-size:28px}
+.sub{text-align:center;color:var(--muted);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{flex:1}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:10px;cursor:pointer}
+button.on,button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+svg{display:block;margin:0 auto;width:240px;height:240px;stroke:var(--text);stroke-width:4;fill:none;stroke-linecap:round}
+.gal{stroke:#a0703f;stroke-width:7}
+.gal .rope{stroke:#c9b27c;stroke-width:3}
+.part{display:none;stroke:var(--text)}
+.word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0;min-height:48px}
+.ch{width:30px;height:40px;border-bottom:3px solid var(--text);text-align:center;font-size:26px;font-weight:700;line-height:40px}
+.ch.gap{border:none;width:14px}
+.info{text-align:center;color:var(--muted);font-size:14px}
+.kb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.kb button{padding:10px 0;font-weight:600;font-size:17px}
+.kb button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.kb button.no{background:var(--bad);color:#fff;border-color:var(--bad);opacity:.7}
+.kb button:disabled{cursor:default}
+#msg{text-align:center;font-size:20px;font-weight:700;min-height:28px;margin:6px 0}
+input{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:6px 0}
+.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1}
+.hide{display:none}
+select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Vjesala</h1>
+<p class="sub">Pogodi riječ prije nego što se nacrta vješalo</p>
+<div class="tabs"><button id="t1" class="on">Protiv računara</button><button id="t2">Sa prijateljima</button></div>
+
+<div id="setup" class="card hide">
+<div>Jedan igrač upiše riječ ili frazu (slova se ne vide), pa telefon doda drugima da pogađaju.</div>
+<input id="secret" type="password" placeholder="Upiši riječ..." autocomplete="off" autocapitalize="off">
+<input id="hint" type="text" placeholder="Nagovještaj (nije obavezno)" autocomplete="off">
+<button class="primary" id="go" style="width:100%">Počni igru</button>
+</div>
+
+<div id="game">
+<div class="card" id="catbox"><label>Kategorija<select id="catsel"></select></label></div>
+<div class="card">
+<svg viewBox="0 0 200 200" aria-label="Vjesala">
+<defs><radialGradient id="glow"><stop offset="0" stop-color="#ff9a2e" stop-opacity=".55"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient></defs>
+<g stroke="none"><rect width="200" height="200" rx="12" fill="#12172b"/><circle cx="170" cy="28" r="10" fill="#f3e9b5"/><circle cx="174" cy="25" r="9" fill="#12172b"/><circle cx="70" cy="30" r="1.2" fill="#fff"/><circle cx="145" cy="18" r="1" fill="#fff"/><circle cx="130" cy="62" r="1.2" fill="#fff"/><circle cx="188" cy="62" r="1" fill="#fff"/><circle cx="12" cy="70" r="1" fill="#fff"/><rect y="172" width="200" height="28" fill="#241810"/><circle cx="165" cy="150" r="48" fill="url(#glow)"/></g>
+<line x1="150" y1="88" x2="200" y2="88" stroke="#a0703f" stroke-width="5"/><line x1="167" y1="88" x2="167" y2="124" stroke="#9aa0a6" stroke-width="2" stroke-dasharray="3 2"/>
+<path d="M155 124 L179 124 Q179 142 167 144 Q155 142 155 124Z" fill="#2c2f36" stroke="#6c717a" stroke-width="2"/>
+<path d="M156 170 Q152 152 164 140 Q163 152 170 148 Q182 158 178 170Z" fill="#f28c1f" stroke="none"/><path d="M163 170 Q161 160 167 152 Q172 160 171 170Z" fill="#ffd54a" stroke="none"/>
+<g stroke="#2a2a30" stroke-width="1.5"><ellipse cx="150" cy="168" rx="7" ry="5" fill="#74747d"/><ellipse cx="162" cy="171" rx="7" ry="4" fill="#5f5f68"/><ellipse cx="174" cy="171" rx="7" ry="4" fill="#74747d"/><ellipse cx="185" cy="168" rx="7" ry="5" fill="#5f5f68"/></g>
+<g class="gal"><line x1="12" y1="172" x2="58" y2="172" stroke-width="8"/><line x1="30" y1="172" x2="30" y2="14"/><line x1="26" y1="14" x2="112" y2="14"/><line x1="30" y1="54" x2="68" y2="14" stroke-width="5"/><line class="rope" x1="105" y1="14" x2="105" y2="36"/></g>
+<g class="part"><circle cx="105" cy="52" r="12" fill="#e8c39e" stroke="#3a2a1d" stroke-width="2"/><path d="M92 47 L92 42 Q105 35 118 42 L118 47 Z" fill="#111" stroke="none"/><ellipse cx="105" cy="39" rx="12" ry="3.5" fill="#c1272d" stroke="none"/><circle cx="105" cy="39" r="1.5" fill="#e6b422" stroke="none"/><circle cx="100" cy="51" r="1.6" fill="#222" stroke="none"/><circle cx="110" cy="51" r="1.6" fill="#222" stroke="none"/><path d="M95 59 Q100 55 105 58 Q110 55 115 59 Q110 62 105 60 Q100 62 95 59Z" fill="#2b2b2b" stroke="none"/></g>
+<g class="part" stroke="none"><rect x="95" y="65" width="20" height="35" rx="4" fill="#b3212a"/><rect x="102" y="65" width="6" height="30" fill="#f2ede0"/><line x1="97" y1="70" x2="97" y2="95" stroke="#e6b422" stroke-width="1.5"/><line x1="113" y1="70" x2="113" y2="95" stroke="#e6b422" stroke-width="1.5"/><rect x="94" y="94" width="22" height="7" fill="#7a1f1f"/><rect x="94" y="97" width="22" height="1.5" fill="#e6b422"/></g>
+<g class="part"><line x1="97" y1="70" x2="88" y2="92" stroke="#f2ede0" stroke-width="5"/><circle cx="87" cy="94" r="2.6" fill="#e8c39e" stroke="none"/></g>
+<g class="part"><line x1="113" y1="70" x2="122" y2="92" stroke="#f2ede0" stroke-width="5"/><circle cx="123" cy="94" r="2.6" fill="#e8c39e" stroke="none"/></g>
+<g class="part"><line x1="101" y1="100" x2="98" y2="136" stroke="#2f4a8a" stroke-width="7"/><ellipse cx="96" cy="141" rx="6" ry="3" fill="#6b4a2b" stroke="none"/></g>
+<g class="part"><line x1="109" y1="100" x2="112" y2="136" stroke="#2f4a8a" stroke-width="7"/><ellipse cx="114" cy="141" rx="6" ry="3" fill="#6b4a2b" stroke="none"/></g>
+</svg>
+<div class="info" id="cat"></div>
+<div class="word" id="word"></div>
+<div id="msg"></div>
+<div class="info" id="left"></div>
+</div>
+<div class="card"><div class="kb" id="kb"></div></div>
+<button class="primary" id="again" style="width:100%">Nova igra</button>
+</div>
+</main>
+<script>
+var WORDS=[["Životinja","krokodil"],["Životinja","vjeverica"],["Životinja","delfin"],["Životinja","medvjed"],["Životinja","leptir"],["Životinja","kamila"],["Životinja","pingvin"],["Životinja","jazavac"],["Životinja","lastavica"],["Životinja","kornjača"],
+["Država","crna gora"],["Država","hrvatska"],["Država","makedonija"],["Država","slovenija"],["Država","australija"],["Država","španija"],["Država","portugal"],["Država","argentina"],
+["Grad","podgorica"],["Grad","kotor"],["Grad","nikšić"],["Grad","cetinje"],["Grad","budva"],["Grad","beograd"],["Grad","sarajevo"],["Grad","ulcinj"],["Grad","herceg novi"],
+["Hrana","palačinke"],["Hrana","kajmak"],["Hrana","pršut"],["Hrana","čokolada"],["Hrana","sarma"],["Hrana","burek"],["Hrana","ćevapi"],["Hrana","pasulj"],["Hrana","jagoda"],
+["Predmet","šporet"],["Predmet","frižider"],["Predmet","kišobran"],["Predmet","naočare"],["Predmet","računar"],["Predmet","ogledalo"],["Predmet","zvono"],["Predmet","čekić"],
+["Priroda","planina"],["Priroda","jezero"],["Priroda","vodopad"],["Priroda","grmljavina"],["Priroda","đurđevak"],["Priroda","sunce"],
+["Pojam","prijateljstvo"],["Pojam","slobodno vrijeme"],["Pojam","putovanje"],["Pojam","kafana"],["Pojam","fudbal"],["Pojam","košarka"],["Pojam","škola"],["Pojam","vještica"],
+["Jelo","kačamak"],["Jelo","cicvara"],["Jelo","njeguški pršut"],["Jelo","raštan"],["Jelo","kapama"],["Jelo","priganice"],["Jelo","popara"],["Jelo","japrak"],["Jelo","kisjelo mlijeko"],
+["Mjesto u Crnoj Gori","sveti stefan"],["Mjesto u Crnoj Gori","ostrog"],["Mjesto u Crnoj Gori","biogradska gora"],["Mjesto u Crnoj Gori","skadarsko jezero"],["Mjesto u Crnoj Gori","durmitor"],["Mjesto u Crnoj Gori","lovćen"],["Mjesto u Crnoj Gori","žabljak"],["Mjesto u Crnoj Gori","perast"],
+["Rijeka","morača"],["Rijeka","cijevna"],["Rijeka","bojana"],["Rijeka","tara"],["Rijeka","piva"],
+["Zanimanje","vodoinstalater"],["Zanimanje","frizer"],["Zanimanje","ljekar"],["Zanimanje","učiteljica"],["Zanimanje","vatrogasac"],["Zanimanje","pekar"],["Zanimanje","konobar"],["Zanimanje","električar"],
+["Sport","vaterpolo"],["Sport","odbojka"],["Sport","rukomet"],["Sport","tenis"],["Sport","plivanje"],["Sport","atletika"],["Sport","šah"],
+["Poslovica","bolje spriječiti nego liječiti"],["Poslovica","ko rano rani dvije sreće grabi"],["Poslovica","bez muke nema nauke"],
+["Praznik","nova godina"],["Praznik","božić"],["Praznik","uskrs"],["Praznik","bajram"],["Praznik","dan državnosti"],
+["Odjeća","džemper"],["Odjeća","čarape"],["Odjeća","kaput"],["Odjeća","kravata"],["Odjeća","rukavice"],
+["Voće i povrće","šljiva"],["Voće i povrće","smokva"],["Voće i povrće","paradajz"],["Voće i povrće","patlidžan"],["Voće i povrće","krompir"],["Voće i povrće","lubenica"],["Voće i povrće","maslina"],
+["Domaći film","maratonci trče počasni krug"],["Domaći film","ko to tamo peva"],["Domaći film","balkan ekspres"],["Domaći film","dom za vješanje"],["Domaći film","crna mačka beli mačor"],["Domaći film","bure baruta"],["Domaći film","lepa sela lepo gore"],["Domaći film","povratak otpisanih"],["Domaći film","kad budem mrtav i beo"],["Domaći film","valter brani sarajevo"],["Domaći film","montevideo bog te video"],["Domaći film","zona zamfirova"],["Domaći film","mi nismo anđeli"],["Domaći film","ne okreći se sine"],["Domaći film","život je čudo"],["Domaći film","ivkova slava"],["Domaći film","crni bombarder"],["Domaći film","podzemlje"],["Domaći film","gospođa ministarka"]];
+var LET="abcčćdđefghijklmnoprsštuvzž".split("");
+var MAX=6,mode=1,sec="",cat="",guessed={},wrong=0,done=false;
+var $=function(i){return document.getElementById(i)};
+function norm(s){return s.toLowerCase().trim().replace(/\s+/g," ")}
+function start(w,c){sec=norm(w);cat=c||"";guessed={};wrong=0;done=false;$("msg").textContent="";$("msg").style.color="";render()}
+function pick(){var c=$("catsel").value;var L=c?WORDS.filter(function(x){return x[0]===c}):WORDS;var p=L[Math.floor(Math.random()*L.length)];start(p[1],"Tema: "+p[0])}
+function render(){
+var parts=document.querySelectorAll(".part");
+for(var i=0;i<parts.length;i++)parts[i].style.display=i<wrong?"block":"none";
+var w=$("word");w.innerHTML="";var all=true;
+sec.split("").forEach(function(ch){
+var d=document.createElement("div");
+if(ch===" "){d.className="ch gap"}
+else if(LET.indexOf(ch)<0){d.className="ch";d.textContent=ch}
+else{d.className="ch";if(guessed[ch]||done&&wrong>=MAX){d.textContent=ch.toUpperCase();if(!guessed[ch]){d.style.color="var(--bad)"}}else{all=false}}
+w.appendChild(d)});
+$("cat").textContent=cat;
+$("left").textContent="Preostalo pokušaja: "+(MAX-wrong);
+var kb=$("kb");kb.innerHTML="";
+LET.forEach(function(l){var b=document.createElement("button");b.textContent=l.toUpperCase();
+if(guessed[l]){b.className=sec.indexOf(l)>=0?"ok":"no";b.disabled=true}
+if(done)b.disabled=true;
+b.onclick=function(){guess(l)};kb.appendChild(b)});
+if(!done&&all&&sec){done=true;$("msg").textContent="Bravo, pogodio si! 🎉";$("msg").style.color="var(--ok)";render()}
+}
+function guess(l){if(done||guessed[l])return;guessed[l]=true;
+if(sec.indexOf(l)<0){wrong++;if(wrong>=MAX){done=true;$("msg").textContent="Izgubio si. Riječ je bila: "+sec.toUpperCase();$("msg").style.color="var(--bad)"}}
+render()}
+function setMode(m){mode=m;$("t1").className=m===1?"on":"";$("t2").className=m===2?"on":"";
+if(m===1){$("setup").className="card hide";$("game").className="";$("catbox").style.display="";pick()}
+else{$("setup").className="card";$("game").className="hide";$("secret").value="";$("hint").value=""}}
+$("t1").onclick=function(){setMode(1)};
+$("t2").onclick=function(){setMode(2)};
+$("go").onclick=function(){var s=$("secret").value;if(!norm(s))return;
+var h=$("hint").value.trim();
+$("setup").className="card hide";$("game").className="";$("catbox").style.display="none";start(s,h?"Nagovještaj: "+h:"")};
+$("again").onclick=function(){if(mode===1)pick();else setMode(2)};
+document.addEventListener("keydown",function(e){if(mode===1||!$("game").className){var k=e.key.toLowerCase();if(LET.indexOf(k)>=0&&document.activeElement.tagName!=="INPUT")guess(k)}});
+(function(){var s=$("catsel"),seen={};var o=document.createElement("option");o.value="";o.textContent="Sve kategorije";s.appendChild(o);
+WORDS.forEach(function(w){if(!seen[w[0]]){seen[w[0]]=1;var e=document.createElement("option");e.value=w[0];e.textContent=w[0];s.appendChild(e)}});
+s.onchange=pick})();
+pick();
+</script>
+</body>
+</html>
